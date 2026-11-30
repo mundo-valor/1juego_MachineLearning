@@ -1,0 +1,2686 @@
+<!DOCTYPE html>
+<html lang="es-419">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>El Desafío del Tasador · Concurso de Machine Learning para Valuadores</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne base adapted to requested nocturnal quiz studio navy */
+      --background: #0A1128;
+      --surface-container-low: #0F172A;
+      --surface-container: #131E36;
+      --surface-container-high: #1B294A;
+
+      /* Text */
+      --on-surface: #F4EFE6;
+      --on-surface-variant: #A6B4CC;
+
+      /* Borders (never text) */
+      --outline: #475F8C;
+      --outline-variant: #233357;
+
+      /* Accents */
+      --primary: #E2B254;
+      --on-primary: #0A1128;
+      --primary-container: #2D2515;
+      --on-primary-container: #FAE3AE;
+      --secondary: #687A99;
+      --tertiary: #7CC4E8;
+      --error: #F27474;
+      --on-error: #1A0606;
+
+      /* Semantic */
+      --positive: #4AD295;
+      --on-positive: #071E14;
+      --warning: #F0A84B;
+
+      /* Data series */
+      --data-1: #E2B254;
+      --data-2: #7CC4E8;
+      --data-3: #4AD295;
+      --data-4: #F27474;
+      --data-context: #4A5D80;
+
+      /* Focus */
+      --focus: #E2B254;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.08rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.625rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(244, 239, 230, 0.06);
+      --brass-glow: radial-gradient(circle at 85% 12%, rgba(226, 178, 84, 0.11), transparent 48%);
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 15%, transparent);
+      --positive-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --gold-shadow: 0 0 26px rgba(226, 178, 84, 0.24);
+      --gold-shadow-strong: 0 0 36px rgba(226, 178, 84, 0.45);
+      --positive-glow: 0 0 0 1px var(--positive), 0 0 22px rgba(74, 210, 149, 0.2);
+      --rung-active-shadow: 0 0 14px rgba(226, 178, 84, 0.22);
+      --stage-ambient: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(124, 196, 232, 0.10), transparent 72%);
+      --stage-ambient-gold: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(226, 178, 84, 0.24), transparent 75%);
+      --dim-overlay: rgba(6, 10, 24, 0.74);
+      --beam-cool: rgba(124, 196, 232, 0.14);
+      --beam-gold: rgba(226, 178, 84, 0.26);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      background-image: var(--stage-ambient);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Studio Lighting Backdrop & Sweeping SVG Spotlights */
+    .studio-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .studio-wash {
+      position: absolute;
+      inset: 0;
+      background: var(--stage-ambient);
+      opacity: 1;
+      transition: opacity var(--dur-long) var(--ease-out);
+    }
+
+    .studio-wash-gold {
+      position: absolute;
+      inset: 0;
+      background: var(--stage-ambient-gold);
+      opacity: 0;
+      transition: opacity var(--dur-long) var(--ease-out);
+    }
+
+    .studio-dimmer {
+      position: absolute;
+      inset: 0;
+      background: var(--dim-overlay);
+      opacity: 0;
+      transition: opacity var(--dur-short) var(--ease-in-out);
+    }
+
+    body.state-correct .studio-wash-gold { opacity: 1; }
+    body.state-dimmed .studio-dimmer { opacity: 1; }
+
+    .spotlights-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .beam-group {
+      transition: opacity var(--dur-long) var(--ease-out), filter var(--dur-long) var(--ease-out);
+      opacity: 0.78;
+    }
+
+    .beam-fill {
+      transition: fill var(--dur-long) var(--ease-out);
+    }
+
+    .beam-left {
+      transform-origin: 12% 0%;
+      animation: sweepLeft 15s var(--ease-in-out) infinite alternate;
+    }
+
+    .beam-right {
+      transform-origin: 88% 0%;
+      animation: sweepRight 17s var(--ease-in-out) infinite alternate;
+    }
+
+    .beam-center-l {
+      transform-origin: 36% 0%;
+      animation: sweepCenterL 19s var(--ease-in-out) infinite alternate;
+    }
+
+    .beam-center-r {
+      transform-origin: 64% 0%;
+      animation: sweepCenterR 14s var(--ease-in-out) infinite alternate;
+    }
+
+    body.state-correct .beam-group {
+      opacity: 1;
+    }
+
+    body.state-dimmed .beam-group {
+      opacity: 0.16;
+    }
+
+    @keyframes sweepLeft {
+      0% { transform: rotate(-9deg); }
+      100% { transform: rotate(11deg); }
+    }
+    @keyframes sweepRight {
+      0% { transform: rotate(10deg); }
+      100% { transform: rotate(-10deg); }
+    }
+    @keyframes sweepCenterL {
+      0% { transform: rotate(-6deg); }
+      100% { transform: rotate(8deg); }
+    }
+    @keyframes sweepCenterR {
+      0% { transform: rotate(7deg); }
+      100% { transform: rotate(-7deg); }
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* App Shell */
+    .stage-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .stage-shell.shake-active {
+      animation: stageShake 420ms var(--ease-out);
+    }
+
+    @keyframes stageShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      18% { transform: translate3d(-8px, 0, 0); }
+      36% { transform: translate3d(7px, 0, 0); }
+      54% { transform: translate3d(-5px, 0, 0); }
+      72% { transform: translate3d(4px, 0, 0); }
+      88% { transform: translate3d(-2px, 0, 0); }
+    }
+
+    /* Studio Top Broadcast Bar */
+    .studio-header {
+      background: linear-gradient(180deg, var(--surface-container) 0%, var(--surface-container-low) 100%);
+      background-image: var(--brass-glow);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-lg);
+    }
+
+    .brand-block {
+      min-width: 0;
+      flex: 1 1 320px;
+    }
+
+    .kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .calm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--positive);
+      background: var(--positive-tint);
+      border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+    }
+
+    .studio-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .studio-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .deck-brass {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+      max-width: 62ch;
+    }
+
+    /* Golden Scoreboard */
+    .scoreboard-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: var(--space-md);
+    }
+
+    .gold-scoreboard {
+      background: linear-gradient(160deg, var(--primary-container) 0%, var(--background) 100%);
+      border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      box-shadow: var(--panel-highlight), var(--gold-shadow);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 176px;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .gold-scoreboard.score-bump {
+      transform: scale(1.03);
+      box-shadow: var(--gold-shadow-strong);
+    }
+
+    .scoreboard-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-primary-container);
+      opacity: 0.9;
+    }
+
+    .scoreboard-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+
+    .scoreboard-number {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .scoreboard-unit {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-primary-container);
+      text-transform: uppercase;
+    }
+
+    .status-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-width: 148px;
+    }
+
+    .status-tile-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .status-tile-val {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Two-Column Arena */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: var(--space-lg);
+      align-items: start;
+      width: 100%;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Stage Card */
+    .stage-panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+
+    body.state-correct .stage-panel {
+      border-color: color-mix(in srgb, var(--primary) 65%, transparent);
+    }
+
+    /* Question Meta Bar */
+    .question-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .tier-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-weight: 600;
+    }
+
+    .tier-facil {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .tier-intermedio {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+    .tier-avanzado {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .tier-experto {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    .topic-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    .rung-reward-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-container);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Valuation Scenario Context Well */
+    .scenario-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .scenario-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .scenario-text {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 68ch;
+    }
+
+    /* Question Prompt */
+    .question-text {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+      line-height: 1.25;
+      letter-spacing: var(--heading-tracking);
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Lifelines Bar */
+    .lifelines-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .lifelines-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .lifeline-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), opacity var(--dur-short) var(--ease-out);
+    }
+
+    .lifeline-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .lifeline-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .lifeline-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .lifeline-tag {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .lifeline-btn:disabled .lifeline-tag {
+      color: var(--on-surface-variant);
+    }
+
+    .btn-ghost-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: transparent;
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-ghost-reset:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .btn-ghost-reset[data-armed="true"] {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+    }
+
+    /* Hint Box */
+    .hint-box {
+      background: var(--brass-tint);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: none;
+      gap: var(--space-sm);
+      align-items: flex-start;
+      animation: fadeSlideUp var(--dur-short) var(--ease-out);
+    }
+
+    .hint-box.visible {
+      display: flex;
+    }
+
+    .hint-icon {
+      color: var(--primary);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .hint-content strong {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .hint-content p {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+
+    /* Answer Options Grid */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-md);
+    }
+
+    @container (min-width: 580px) {
+      .options-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .option-btn {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      min-height: 64px;
+      width: 100%;
+      text-align: left;
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      line-height: 1.48;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), opacity var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      box-shadow: 0 0 0 1px var(--primary), var(--panel-highlight);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--rounded);
+      background: var(--surface-container-high);
+      border: var(--hairline-strong);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: 1px;
+    }
+
+    .option-text {
+      flex: 1 1 auto;
+    }
+
+    /* Option States */
+    .option-btn.is-eliminated {
+      opacity: 0.25;
+      filter: grayscale(0.6);
+      text-decoration: line-through;
+    }
+
+    .option-btn.is-correct {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      box-shadow: var(--positive-glow);
+    }
+
+    .option-btn.is-correct .option-letter {
+      background: var(--positive);
+      color: var(--on-positive);
+      border-color: var(--positive);
+    }
+
+    .option-btn.is-wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+      box-shadow: 0 0 0 1px var(--error);
+    }
+
+    .option-btn.is-wrong .option-letter {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    .option-btn.is-dimmed {
+      opacity: 0.55;
+    }
+
+    /* Post-Answer Explanation Panel */
+    .feedback-panel {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: var(--hairline);
+      animation: fadeSlideUp var(--dur-short) var(--ease-out);
+    }
+
+    .feedback-panel.visible {
+      display: flex;
+    }
+
+    .feedback-panel.feedback-correct {
+      background: linear-gradient(180deg, var(--positive-tint) 0%, var(--background) 100%);
+      border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+    }
+
+    .feedback-panel.feedback-wrong {
+      background: linear-gradient(180deg, var(--error-tint) 0%, var(--background) 100%);
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+    }
+
+    .feedback-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .feedback-verdict {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .feedback-correct .feedback-verdict { color: var(--positive); }
+    .feedback-wrong .feedback-verdict { color: var(--error); }
+
+    .feedback-points {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .feedback-correct .feedback-points {
+      background: var(--primary-container);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+
+    .feedback-wrong .feedback-points {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+    }
+
+    .source-quote-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .source-quote-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+
+    .source-quote-text {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+
+    .feedback-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-primary-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-xl);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary-gold:hover {
+      background: var(--on-primary-container);
+      box-shadow: var(--gold-shadow);
+    }
+
+    .btn-primary-gold:active {
+      transform: translateY(1px);
+    }
+
+    /* Escalera de Puntos (Ladder Panel) */
+    .ladder-panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .ladder-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .ladder-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .ladder-subtitle {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .ladder-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .ladder-tier-divider {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      padding: var(--space-xs) var(--space-xs) 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0.85;
+    }
+
+    .ladder-rung {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: 0.45rem var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface-variant);
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    .rung-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .rung-index {
+      width: 22px;
+      text-align: right;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .rung-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--outline);
+      flex-shrink: 0;
+    }
+
+    .rung-pts {
+      font-weight: 500;
+    }
+
+    .ladder-rung.is-current {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      box-shadow: var(--rung-active-shadow);
+    }
+
+    .ladder-rung.is-current .rung-index { color: var(--primary); }
+    .ladder-rung.is-current .rung-dot {
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    .ladder-rung.is-won {
+      background: color-mix(in srgb, var(--primary) 22%, var(--surface-container-low));
+      border-color: color-mix(in srgb, var(--primary) 65%, transparent);
+      color: var(--primary);
+    }
+
+    .ladder-rung.is-won .rung-index { color: var(--primary); }
+    .ladder-rung.is-won .rung-dot { background: var(--positive); }
+
+    .ladder-rung.is-missed {
+      background: var(--surface-container-low);
+      border-color: color-mix(in srgb, var(--error) 40%, transparent);
+      color: var(--on-surface-variant);
+      opacity: 0.72;
+    }
+
+    .ladder-rung.is-missed .rung-dot { background: var(--error); }
+
+    .ladder-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Results Screen */
+    .results-panel {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-xl);
+      background: var(--surface-container);
+      background-image: var(--brass-glow);
+      border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+      box-shadow: var(--panel-highlight), var(--gold-shadow);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      animation: fadeSlideUp var(--dur-long) var(--ease-out);
+    }
+
+    .results-panel.visible {
+      display: flex;
+    }
+
+    .results-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+    }
+
+    .results-rank {
+      font-family: var(--font-headline);
+      font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+      font-weight: 500;
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.12;
+    }
+
+    .results-rank em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .results-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .metric-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .metric-val {
+      font-family: var(--font-label);
+      font-size: 1.65rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .metric-note {
+      font-size: 0.85rem;
+      color: var(--tertiary);
+    }
+
+    .tier-breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .tier-stat-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .tier-stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    .tier-bar-track {
+      height: 6px;
+      border-radius: var(--rounded-full);
+      background: var(--background);
+      overflow: hidden;
+    }
+
+    .tier-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .review-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 500;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .review-item {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--error);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .review-item.is-perfect {
+      border-left-color: var(--positive);
+    }
+
+    .review-q {
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .review-ans {
+      margin: 0;
+      color: var(--positive);
+      font-size: 0.92rem;
+    }
+
+    .review-source {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    /* Footer */
+    .studio-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Mobile & Tablet Breakpoints */
+    @media (max-width: 900px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+      }
+      .ladder-panel {
+        order: 2;
+      }
+      .ladder-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-xs);
+      }
+      .ladder-tier-divider {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stage-shell {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .studio-header {
+        padding: var(--space-md);
+      }
+      .stage-panel {
+        padding: var(--space-md);
+      }
+      .scoreboard-cluster {
+        width: 100%;
+      }
+      .gold-scoreboard,
+      .status-tile {
+        flex: 1 1 130px;
+      }
+      .ladder-list {
+        grid-template-columns: 1fr;
+      }
+      .results-panel {
+        padding: var(--space-md);
+      }
+      .btn-primary-gold,
+      .lifeline-btn,
+      .btn-ghost-reset {
+        width: 100%;
+        justify-content: center;
+      }
+      .lifelines-group {
+        width: 100%;
+      }
+      .feedback-actions {
+        width: 100%;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nocturnal Studio Background & SVG Spotlights -->
+  <div class="studio-backdrop" aria-hidden="true">
+    <div class="studio-wash"></div>
+    <div class="studio-wash-gold"></div>
+    <svg class="spotlights-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="beamGradCool" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="var(--tertiary)" stop-opacity="0.22" />
+          <stop offset="55%" stop-color="var(--tertiary)" stop-opacity="0.06" />
+          <stop offset="100%" stop-color="var(--tertiary)" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="beamGradGold" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.34" />
+          <stop offset="55%" stop-color="var(--primary)" stop-opacity="0.11" />
+          <stop offset="100%" stop-color="var(--primary)" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+
+      <!-- Studio Truss Fixtures -->
+      <line x1="0" y1="14" x2="1440" y2="14" stroke="var(--outline-variant)" stroke-width="2" />
+
+      <g class="beam-group beam-left">
+        <polygon id="poly-beam-1" class="beam-fill" points="160,12 186,12 480,900 -60,900" fill="url(#beamGradCool)" />
+        <rect x="152" y="4" width="42" height="14" rx="3" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1" />
+      </g>
+
+      <g class="beam-group beam-center-l">
+        <polygon id="poly-beam-2" class="beam-fill" points="505,12 528,12 760,900 320,900" fill="url(#beamGradCool)" />
+        <rect x="496" y="4" width="40" height="14" rx="3" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1" />
+      </g>
+
+      <g class="beam-group beam-center-r">
+        <polygon id="poly-beam-3" class="beam-fill" points="912,12 935,12 1120,900 680,900" fill="url(#beamGradCool)" />
+        <rect x="904" y="4" width="40" height="14" rx="3" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1" />
+      </g>
+
+      <g class="beam-group beam-right">
+        <polygon id="poly-beam-4" class="beam-fill" points="1254,12 1280,12 1500,900 960,900" fill="url(#beamGradCool)" />
+        <rect x="1246" y="4" width="42" height="14" rx="3" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1" />
+      </g>
+    </svg>
+    <div class="studio-dimmer"></div>
+  </div>
+
+  <!-- Festive Confetti Overlay -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="stage-shell" id="stage-shell">
+
+    <!-- Studio Broadcast Header -->
+    <header class="studio-header">
+      <div class="brand-block">
+        <div class="kicker-row">
+          <span class="coord-label">Plató Nocturno · Machine Learning para Valuadores</span>
+          <span class="calm-pill">
+            <i data-lucide="infinity" width="14" height="14" aria-hidden="true"></i>
+            Sin reloj · Estudio reflexivo
+          </span>
+        </div>
+        <h1 class="studio-title">El Desafío del <em>Tasador</em></h1>
+        <p class="deck-brass">
+          Supera los 12 peldaños distribuidos en cuatro niveles de complejidad técnica aplicando algoritmos de aprendizaje automático a la valuación inmobiliaria y de activos.
+        </p>
+      </div>
+
+      <div class="scoreboard-cluster" aria-label="Marcador del concurso">
+        <div class="gold-scoreboard" id="gold-scoreboard">
+          <span class="scoreboard-label">Marcador Dorado</span>
+          <div class="scoreboard-value-row">
+            <span class="scoreboard-number" id="score-counter">0</span>
+            <span class="scoreboard-unit">pts</span>
+          </div>
+        </div>
+
+        <div class="status-tile">
+          <span class="status-tile-label">Progreso en Plató</span>
+          <span class="status-tile-val" id="header-progress">Peldaño 1 / 12</span>
+          <span class="status-tile-label" id="header-tier">Nivel 1 · Fácil</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Quiz Arena -->
+    <section class="page-grid" id="quiz-arena" aria-label="Escenario principal del concurso">
+
+      <!-- Left: Question Stage -->
+      <article class="stage-panel" id="question-stage" aria-live="polite">
+        <div class="question-meta">
+          <div class="meta-badges">
+            <span class="tier-badge tier-facil" id="q-tier-badge">Nivel 1 · Fácil</span>
+            <span class="topic-tag" id="q-topic-tag">Fundamentos ML</span>
+          </div>
+          <span class="rung-reward-pill" id="q-reward-pill">Valor del peldaño: +200 pts</span>
+        </div>
+
+        <div class="scenario-well">
+          <span class="scenario-label">
+            <i data-lucide="building-2" width="14" height="14" aria-hidden="true"></i>
+            Contexto de Valuación
+          </span>
+          <p class="scenario-text" id="q-scenario"></p>
+        </div>
+
+        <h2 class="question-text" id="q-prompt"></h2>
+
+        <!-- Lifelines & Restart -->
+        <div class="lifelines-bar">
+          <div class="lifelines-group" role="group" aria-label="Comodines de partida">
+            <button type="button" class="lifeline-btn" id="btn-lifeline-5050">
+              <i data-lucide="split" width="16" height="16" aria-hidden="true"></i>
+              <span>50:50</span>
+              <span class="lifeline-tag" id="tag-5050">1 disponible</span>
+            </button>
+            <button type="button" class="lifeline-btn" id="btn-lifeline-hint">
+              <i data-lucide="lightbulb" width="16" height="16" aria-hidden="true"></i>
+              <span>Pista de la fuente</span>
+              <span class="lifeline-tag" id="tag-hint">1 disponible</span>
+            </button>
+          </div>
+
+          <button type="button" class="btn-ghost-reset" id="btn-reset-mid">
+            <i data-lucide="rotate-ccw" width="15" height="15" aria-hidden="true"></i>
+            <span>Reiniciar</span>
+          </button>
+        </div>
+
+        <!-- Hint Display -->
+        <div class="hint-box" id="hint-box" role="note">
+          <i data-lucide="book-open" width="18" height="18" class="hint-icon" aria-hidden="true"></i>
+          <div class="hint-content">
+            <strong>Pista de las fuentes de estudio</strong>
+            <p id="hint-text"></p>
+          </div>
+        </div>
+
+        <!-- 4 Options -->
+        <div class="options-grid" id="options-grid" role="group" aria-label="Opciones de respuesta"></div>
+
+        <!-- Feedback & Source Grounding -->
+        <div class="feedback-panel" id="feedback-panel">
+          <div class="feedback-header">
+            <h3 class="feedback-verdict" id="feedback-verdict"></h3>
+            <span class="feedback-points" id="feedback-points"></span>
+          </div>
+          <div class="source-quote-box">
+            <span class="source-quote-label">Fundamento en las fuentes del cuaderno</span>
+            <p class="source-quote-text" id="feedback-explanation"></p>
+          </div>
+          <div class="feedback-actions">
+            <button type="button" class="btn-primary-gold" id="btn-next-question">
+              <span id="next-btn-label">Avanzar al siguiente peldaño</span>
+              <i data-lucide="arrow-right" width="16" height="16" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Right: Illuminated Score Ladder -->
+      <aside class="ladder-panel" aria-label="Escalera de puntos por niveles">
+        <div class="ladder-header">
+          <h2 class="ladder-title">Escalera de Puntos</h2>
+          <span class="ladder-subtitle">Meta: 10,000 pts</span>
+        </div>
+        <ol class="ladder-list" id="ladder-list"></ol>
+        <div class="ladder-footer">
+          <span id="ladder-won-count">0 peldaños iluminados</span>
+          <span id="ladder-accuracy">Precisión: —</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Final Results Screen -->
+    <section class="results-panel" id="results-panel" aria-label="Resultados finales del concurso">
+      <div class="results-hero">
+        <span class="coord-label">Cierre de Emisión · Resumen de Desempeño</span>
+        <h2 class="results-rank" id="results-rank-title"></h2>
+        <p class="deck-brass" id="results-subtitle"></p>
+      </div>
+
+      <div class="results-summary-grid">
+        <div class="metric-card">
+          <span class="metric-label">Puntuación Final</span>
+          <span class="metric-val" id="res-score">0 pts</span>
+          <span class="metric-note">Máximo posible: 10,000 pts</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Nivel Alcanzado</span>
+          <span class="metric-val" id="res-level">—</span>
+          <span class="metric-note" id="res-rungs-note">0 de 12 peldaños superados</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Tasa de Acierto</span>
+          <span class="metric-val" id="res-accuracy">0%</span>
+          <span class="metric-note" id="res-lifelines-note">Comodines usados: 0 / 2</span>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="review-heading" style="margin-bottom: var(--space-md);">Desempeño por Nivel de Dificultad</h3>
+        <div class="tier-breakdown-grid" id="tier-breakdown-grid"></div>
+      </div>
+
+      <div class="review-list" id="review-list"></div>
+
+      <div class="results-actions">
+        <span class="coord-label" id="res-best-score-label">Mejor marca en sesión: 0 pts</span>
+        <button type="button" class="btn-primary-gold" id="btn-restart-final">
+          <i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i>
+          <span>Reiniciar partida (Nueva selección)</span>
+        </button>
+      </div>
+    </section>
+
+    <footer class="studio-footer">
+      <span>Fuente: «Machine Learning: Complete Developer Study Notes» (Rahul Yadav, 2026) y cuaderno de glosario, análisis exploratorio y tarjetas didácticas.</span>
+      <span id="footer-session-stat">Modo exploratorio sin temporizador</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var TIERS = [
+        { key: 'facil', label: 'Fácil', levelNum: 1, cssClass: 'tier-facil', rewards: [200, 300, 500] },
+        { key: 'intermedio', label: 'Intermedio', levelNum: 2, cssClass: 'tier-intermedio', rewards: [600, 700, 800] },
+        { key: 'avanzado', label: 'Avanzado', levelNum: 3, cssClass: 'tier-avanzado', rewards: [900, 1000, 1100] },
+        { key: 'experto', label: 'Experto', levelNum: 4, cssClass: 'tier-experto', rewards: [1200, 1300, 1400] }
+      ];
+
+      /* Bank of 20 source-grounded questions adapted to Real Estate & Asset Valuation (5 per tier) */
+      var QUESTION_BANK = [
+        /* --- NIVEL 1: FÁCIL --- */
+        {
+          id: `f1`,
+          tier: `facil`,
+          topic: `Fundamentos de ML`,
+          scenario: `Un perito tasador busca automatizar la estimación masiva de viviendas urbanas sin tener que redactar miles de reglas condicionales rígidas para cada combinación de superficie, ubicación y estado físico.`,
+          prompt: `¿Qué define formalmente al Aprendizaje Automático (Machine Learning) frente a la programación tradicional?`,
+          options: [
+            { text: `Permite a las computadoras aprender patrones a partir de datos históricos sin ser programadas explícitamente regla por regla.`, correct: true },
+            { text: `Consiste en redactar manualmente cada estructura condicional if/else para cubrir todas las excepciones del mercado.`, correct: false },
+            { text: `Es un formato de almacenamiento columnar diseñado exclusivamente para guardar planos arquitectónicos.`, correct: false },
+            { text: `Opera únicamente sin datos históricos previos, generando precios aleatorios hasta alcanzar convergencia.`, correct: false }
+          ],
+          hint: `Las notas definen el ML como un subconjunto de la Inteligencia Artificial que descubre relaciones matemáticas automáticamente a partir de la experiencia y datos pasados.`,
+          explanation: `El Aprendizaje Automático (ML) es un subconjunto de la Inteligencia Artificial que permite a las computadoras aprender patrones directamente a partir de datos históricos sin ser programadas explícitamente regla por regla, mejorando su rendimiento con la experiencia.`
+        },
+        {
+          id: `f2`,
+          tier: `facil`,
+          topic: `Clasificación vs. Regresión`,
+          scenario: `En tu despacho de valuación desarrollas dos modelos supervisados: uno para estimar el valor comercial continuo de un local en dólares y otro para dictaminar si una garantía hipotecaria pertenece a riesgo «Bajo», «Medio» o «Alto».`,
+          prompt: `¿Qué diferencia fundamental distingue al problema que resuelve cada uno de estos dos modelos?`,
+          options: [
+            { text: `La Regresión predice valores numéricos continuos (el precio del local), mientras que la Clasificación predice categorías discretas (el nivel de riesgo).`, correct: true },
+            { text: `La Clasificación predice valores numéricos continuos, mientras que la Regresión asigna etiquetas discretas de categoría.`, correct: false },
+            { text: `El Agrupamiento predice precios históricos etiquetados y la Regresión Logística estima únicamente montos ilimitados.`, correct: false },
+            { text: `Ambos modelos predicen variables sin etiquetas previas, diferenciándose solo por usar archivos CSV o Parquet.`, correct: false }
+          ],
+          hint: `Analiza la naturaleza de la variable objetivo (target): cantidad continua medible frente a etiqueta o clase discreta.`,
+          explanation: `Dentro del Aprendizaje Supervisado, la Clasificación predice categorías discretas o etiquetas de clase, mientras que la Regresión predice valores numéricos continuos como el precio de una vivienda o las ventas proyectadas.`
+        },
+        {
+          id: `f3`,
+          tier: `facil`,
+          topic: `Tipos de Datos`,
+          scenario: `Para valorar un portafolio inmobiliario recibes una hoja tabular con comparables de venta (filas con superficie, recámaras y precio) junto con fotografías de fachadas y notas narrativas libres de inspección.`,
+          prompt: `Según la clasificación de datos de las fuentes, ¿a qué categoría corresponde cada conjunto de información?`,
+          options: [
+            { text: `La tabla de comparables son datos estructurados (formato tabular de filas y columnas), y las fotos y textos libres son datos no estructurados.`, correct: true },
+            { text: `Ambos conjuntos son datos semiestructurados porque pertenecen al mismo expediente catastral.`, correct: false },
+            { text: `Las fotografías son datos estructurados por tener píxeles ordenados, mientras que la tabla de comparables es dato no estructurado.`, correct: false },
+            { text: `La tabla es un dato no etiquetado en formato JSON y las notas narrativas son datos relacionales SQL.`, correct: false }
+          ],
+          hint: `El criterio clave es si la información está organizada formalmente en filas y columnas tabulares o si carece de una arquitectura fija predefinida.`,
+          explanation: `Los datos estructurados se organizan en formato tabular (filas y columnas), como las tablas de viviendas con área y precio, mientras que los datos no estructurados carecen de una estructura fija predefinida (como texto libre, imágenes, audio o video).`
+        },
+        {
+          id: `f4`,
+          tier: `facil`,
+          topic: `Paradigmas de Aprendizaje`,
+          scenario: `Cuentas con un catastro de 5,000 terrenos sin precio de cierre registrado (datos no etiquetados) y deseas descubrir agrupaciones naturales de lotes con características físicas similares.`,
+          prompt: `¿Qué paradigma de Machine Learning aborda problemas donde solo existen datos de entrada sin respuestas o salidas predefinidas?`,
+          options: [
+            { text: `Aprendizaje No Supervisado (Unsupervised Learning), diseñado para descubrir estructuras ocultas o agrupaciones inherentes.`, correct: true },
+            { text: `Aprendizaje Supervisado (Supervised Learning), porque siempre exige conocer la salida deseable durante el entrenamiento.`, correct: false },
+            { text: `Aprendizaje por Refuerzo, porque evalúa precios de terrenos mediante recompensas de un entorno interactivo.`, correct: false },
+            { text: `Regresión Lineal Simple, porque traza la línea de mejor ajuste sin necesitar ninguna variable de salida.`, correct: false }
+          ],
+          hint: `Cuando no hay variable objetivo (target) disponible, el algoritmo explora similitudes y patrones internos por sí mismo.`,
+          explanation: `El Aprendizaje No Supervisado utiliza datos no etiquetados (solo se dispone de datos de entrada sin respuestas predefinidas) para encontrar patrones ocultos, estructuras internas o agrupaciones naturales como la segmentación.`
+        },
+        {
+          id: `f5`,
+          tier: `facil`,
+          topic: `Limpieza de Duplicados`,
+          scenario: `Al consolidar comparables inmobiliarios provenientes de tres bases notariales distintas, notas registros idénticos repetidos y ejecutas en Pandas df.drop_duplicates(inplace=True).`,
+          prompt: `¿Qué efecto perjudicial tienen los registros duplicados y qué realiza exactamente el parámetro inplace=True?`,
+          options: [
+            { text: `Los duplicados introducen un sesgo artificial (bias) sobreestimando esos patrones; inplace=True modifica directamente el DataFrame original en memoria.`, correct: true },
+            { text: `Los duplicados equilibran automáticamente las clases desbalanceadas; inplace=True crea un segundo DataFrame duplicado en disco.`, correct: false },
+            { text: `Los duplicados eliminan valores atípicos extremos; inplace=True convierte los datos categóricos en columnas binarias.`, correct: false },
+            { text: `Los duplicados corrigen la multicolinealidad; inplace=True impide que la tabla original pueda alterarse en memoria.`, correct: false }
+          ],
+          hint: `Repetir observaciones distorsiona la importancia estadística de ciertos casos, y el parámetro evita crear copias secundarias innecesarias.`,
+          explanation: `Los registros idénticos repetidos introducen un sesgo artificial (bias) haciendo que el modelo sobreestime ciertos patrones. Ejecutar con inplace=True modifica directamente el DataFrame original en memoria en lugar de crear un objeto secundario, optimizando su consumo.`
+        },
+
+        /* --- NIVEL 2: INTERMEDIO --- */
+        {
+          id: `i1`,
+          tier: `intermedio`,
+          topic: `Valores Faltantes`,
+          scenario: `En tu muestra de precios por metro cuadrado de una zona urbana hay dos propiedades de lujo con precios muy superiores al resto, y faltan datos en el 8% de los registros.`,
+          prompt: `¿Qué estrategia de imputación recomiendan las fuentes cuando existen valores extremos que distorsionan el promedio?`,
+          options: [
+            { text: `Imputar con la Mediana (df['col'].median()), pues representa el valor central sin verse distorsionada por valores extremos.`, correct: true },
+            { text: `Imputar con la Media (df['col'].mean()), ya que el promedio aritmético siempre permanece inmune a los valores atípicos.`, correct: false },
+            { text: `Imputar con la Moda (df['col'].mode()[0]), porque es la estrategia estándar exclusiva para variables continuas asimétricas.`, correct: false },
+            { text: `Aplicar Forward Fill (ffill), diseñado para datos transversales independientes sin orden temporal.`, correct: false }
+          ],
+          hint: `Las fuentes diferencian el uso del promedio en distribuciones simétricas frente a una medida central robusta ante extremos.`,
+          explanation: `La imputación por Mediana sustituye los vacíos por el valor central exacto (percentil 50) y es la mejor opción cuando existen valores extremos que distorsionan el promedio aritmético; la Moda se reserva como estándar para variables categóricas.`
+        },
+        {
+          id: `i2`,
+          tier: `intermedio`,
+          topic: `Análisis Exploratorio (EDA)`,
+          scenario: `Antes de calibrar un modelo de tasación de maquinaria, inspeccionas individualmente la variable «Costo de reposición» para observar sus cuartiles, su dispersión y señalar explícitamente valores atípicos (outliers).`,
+          prompt: `¿Qué gráfico del Análisis Univariado destacan las fuentes para detectar explícitamente outliers?`,
+          options: [
+            { text: `El Diagrama de Caja (Box Plot), que visualiza los cuartiles, la dispersión y señala explícitamente los valores atípicos.`, correct: true },
+            { text: `El Mapa de Calor de Correlación (Correlation Heatmap), que pertenece al análisis univariado de frecuencias.`, correct: false },
+            { text: `El Diagrama de Dispersión (Scatter Plot), utilizado exclusivamente para analizar una sola variable aislada.`, correct: false },
+            { text: `El Gráfico de Pares (Pair Plot), que resume cuartiles individuales sin cruzar variables.`, correct: false }
+          ],
+          hint: `Es una técnica gráfica univariada que delimita fronteras estadísticas mediante cuartiles.`,
+          explanation: `En el Análisis Univariado, el Diagrama de Caja (Box Plot) es la herramienta por excelencia para visualizar los cuartiles, evaluar la dispersión y detectar explícitamente valores atípicos (outliers) antes del preprocesamiento.`
+        },
+        {
+          id: `i3`,
+          tier: `intermedio`,
+          topic: `Codificación Categórica`,
+          scenario: `Tu tabla de inmuebles incluye la columna categórica «Uso de suelo» (Habitacional, Comercial, Industrial) sin jerarquía numérica y vas a entrenar una regresión lineal.`,
+          prompt: `¿Qué método de codificación evita que el algoritmo suponga un falso orden numérico entre categorías?`,
+          options: [
+            { text: `Codificación One-Hot (One-Hot Encoding), creando una columna binaria independiente (1 o 0) por cada categoría única.`, correct: true },
+            { text: `Codificación por Etiquetas (Label Encoding), porque asigna enteros consecutivos en una columna sin implicar orden matemático.`, correct: false },
+            { text: `Escalado Robusto (Robust Scaling), porque traduce texto cualitativo usando el rango intercuartílico.`, correct: false },
+            { text: `Estandarización Z, porque convierte las categorías textuales en media cero y varianza unitaria.`, correct: false }
+          ],
+          hint: `Este método representa presencia o ausencia mediante ceros y unos en columnas separadas, manteniendo igualdad geométrica entre categorías.`,
+          explanation: `La Codificación One-Hot crea una columna binaria independiente (valores 1 o 0) por cada categoría única, evitando por completo el problema de suponer un falso orden numérico jerárquico que ocurre al asignar enteros consecutivos.`
+        },
+        {
+          id: `i4`,
+          tier: `intermedio`,
+          topic: `Regresión Logística`,
+          scenario: `Una institución financiera necesita predecir si un crédito hipotecario caerá en morosidad (Clase 1) o cumplirá (Clase 0), y se propone utilizar Regresión Logística.`,
+          prompt: `¿Por qué la Regresión Logística resuelve problemas de clasificación a pesar de incluir «regresión» en su nombre?`,
+          options: [
+            { text: `Parte de una combinación lineal y usa la Función Sigmoide para acotar una probabilidad entre 0 y 1, clasificando según un umbral (por defecto 0.5).`, correct: true },
+            { text: `Optimiza el Error Cuadrático Medio (MSE) para predecir montos continuos en dólares sin acotar el rango.`, correct: false },
+            { text: `Divide los datos recursivamente con reglas if-else usando el Índice Gini sin estimar probabilidades.`, correct: false },
+            { text: `Memoriza todos los créditos históricos y asigna la clase mayoritaria según la distancia Manhattan.`, correct: false }
+          ],
+          hint: `Transforma la combinación lineal de los log-odds mediante una función en forma de S acotada estrictamente en [0, 1] y optimiza Binary Cross-Entropy.`,
+          explanation: `A pesar de su nombre, la Regresión Logística es un algoritmo de clasificación: asume una relación lineal con los log-odds, aplica la Función Sigmoide σ(z) = 1 / (1 + e⁻ᶻ) para obtener una probabilidad entre 0 y 1, y asigna la clase usando un límite de decisión (por defecto 0,5).`
+        },
+        {
+          id: `i5`,
+          tier: `intermedio`,
+          topic: `Criterios en Árboles de Decisión`,
+          scenario: `Entrenas un Árbol de Decisión para clasificar el estado de conservación de inmuebles («Óptimo», «Regular», «Malo») y necesitas elegir el criterio de división más veloz de calcular.`,
+          prompt: `¿Qué ventaja computacional ofrece el Índice Gini frente a la Entropía / Ganancia de Información?`,
+          options: [
+            { text: `El Índice Gini (1 − Σ pᵢ²) es más rápido de calcular porque evita las operaciones logarítmicas de la Entropía.`, correct: true },
+            { text: `El Índice Gini se usa exclusivamente en regresión continua mientras la Entropía solo opera en clasificación binaria.`, correct: false },
+            { text: `La Entropía siempre vale 1 cuando el nodo es puro, mientras que el Índice Gini solo admite datos escalados previamente.`, correct: false },
+            { text: `El Índice Gini calcula productos escalares en dimensiones superiores mediante un kernel gaussiano.`, correct: false }
+          ],
+          hint: `Compara las operaciones matemáticas: ∑ pᵢ² frente a −∑ pᵢ log₂(pᵢ).`,
+          explanation: `Tanto la Entropía como el Índice Gini miden la impureza de un conjunto en clasificación, pero el Índice Gini (1 − Σ pᵢ²) es una alternativa computacionalmente más rápida al no requerir cálculos logarítmicos.`
+        },
+
+        /* --- NIVEL 3: AVANZADO --- */
+        {
+          id: `a1`,
+          tier: `avanzado`,
+          topic: `Escalado de Características`,
+          scenario: `Tu base de avalúos mezcla «Superficie de terreno» (de 80 a 2,500 m²) con «Número de cajones de estacionamiento» (de 1 a 4) sin ningún escalado previo.`,
+          prompt: `Según las fuentes, ¿cómo reaccionan el algoritmo K-Vecinos Más Cercanos (KNN) y los Árboles de Decisión ante esta diferencia de escalas?`,
+          options: [
+            { text: `KNN es muy sensible al escalado por usar métricas de distancia y se degrada; los Árboles de Decisión no requieren escalado al evaluar cada variable por separado.`, correct: true },
+            { text: `Los Árboles de Decisión fallan sin estandarización previa, mientras que KNN es inmune a las diferencias de magnitud entre columnas.`, correct: false },
+            { text: `Ambos algoritmos exigen estandarización Z obligatoria antes de poder ejecutarse sobre variables numéricas.`, correct: false },
+            { text: `Ninguno de los dos se ve afectado por las escalas, pues solo la Regresión Logística utiliza distancias euclidianas.`, correct: false }
+          ],
+          hint: `Un algoritmo mide distancias directas en el espacio multidimensional y el otro divide los datos evaluando condiciones individuales por atributo.`,
+          explanation: `El rendimiento de KNN se degrada ante distintas escalas porque depende de métricas de distancia, por lo que el escalado previo es fundamental. En cambio, los Árboles de Decisión no necesitan escalado de características (feature scaling), ya que dividen los datos evaluando condiciones sobre cada variable individualmente.`
+        },
+        {
+          id: `a2`,
+          tier: `avanzado`,
+          topic: `Regularización Ridge vs. Lasso`,
+          scenario: `Al modelar el valor de departamentos dispones de decenas de variables físicas y económicas altamente correlacionadas (multicolinealidad) y buscas que el modelo descarte automáticamente las irrelevantes llevando sus coeficientes a cero.`,
+          prompt: `¿Qué modelo regularizado reduce a cero absoluto los coeficientes de variables irrelevantes realizando selección automática de características?`,
+          options: [
+            { text: `Regresión Lasso (Regularización L1), porque su penalización basada en el valor absoluto (λ Σ|βj|) puede anular coeficientes a cero.`, correct: true },
+            { text: `Regresión Ridge (Regularización L2), porque su penalización cuadrática elimina exactamente a cero todas las variables correlacionadas.`, correct: false },
+            { text: `Regresión Polinomial, porque al elevar las entradas a potencias superiores suprime automáticamente la multicolinealidad.`, correct: false },
+            { text: `Ecuación Normal analítica, porque incluye un umbral automático que borra las columnas redundantes.`, correct: false }
+          ],
+          hint: `Contrasta la penalización L2 (que encoge suavemente sin eliminar) frente a la geometría de la penalización L1.`,
+          explanation: `Mientras Ridge (L2) encoge los coeficientes hacia cero de forma suave sin eliminar ninguna variable, la geometría de la penalización L1 en la Regresión Lasso (λ Σ|βj|) puede reducir los coeficientes de las variables irrelevantes a cero absoluto (0), realizando selección automática de características.`
+        },
+        {
+          id: `a3`,
+          tier: `avanzado`,
+          topic: `Random Forest y Bagging`,
+          scenario: `Un Árbol de Decisión individual muy profundo memorizó el ruido de tus 800 tasaciones históricas (sobreajuste) y cambia drásticamente su estructura ante pequeñas variaciones en los datos.`,
+          prompt: `¿Cómo combate Random Forest el sobreajuste y la alta varianza mediante Bagging (Bootstrap Aggregating)?`,
+          options: [
+            { text: `Entrena múltiples árboles independientes sobre muestras aleatorias con reemplazo y subconjuntos aleatorios de características, agregando por voto mayoritario o promedio.`, correct: true },
+            { text: `Entrena un único árbol eliminando cualquier condición de parada (max depth) para capturar mejor la varianza local.`, correct: false },
+            { text: `Usa exactamente las mismas filas y todas las columnas en cada árbol para garantizar predicciones idénticas sin diversidad.`, correct: false },
+            { text: `Sustituye las hojas del árbol por una función sigmoide optimizada con descenso del gradiente sobre los mismos datos.`, correct: false }
+          ],
+          hint: `Combina Bootstrap Sampling (muestreo con reemplazo), Feature Subspacing (max_features) y agregación colectiva.`,
+          explanation: `Random Forest aplica Bagging (Bootstrap Aggregating): toma múltiples muestras aleatorias con reemplazo, selecciona un subconjunto aleatorio de características en cada división para descorrelacionar los árboles y combina sus salidas mediante votación por mayoría o promedio, reduciendo drásticamente la varianza y el sobreajuste.`
+        },
+        {
+          id: `a4`,
+          tier: `avanzado`,
+          topic: `Hiperparámetro K en KNN`,
+          scenario: `Clasificas inmuebles en dos categorías («Apto» vs. «No apto») usando KNN y observas que con K = 1 cualquier registro atípico en la vecindad crea pequeñas islas erróneas en la frontera de decisión.`,
+          prompt: `¿Qué efecto produce un valor pequeño de K como K = 1 y qué reglas recomiendan las fuentes para seleccionarlo en clasificación binaria?`,
+          options: [
+            { text: `Un K pequeño genera alta varianza y sensibilidad al ruido (sobreajuste); se recomienda usar validación cruzada y elegir un K impar para evitar empates.`, correct: true },
+            { text: `Un K pequeño produce alto sesgo y subajuste (underfitting); se recomienda elegir siempre un K par para equilibrar la votación.`, correct: false },
+            { text: `Con K = 1 la complejidad en inferencia baja a O(1) porque ya no necesita medir distancias contra el resto de los datos.`, correct: false },
+            { text: `Un K lo más grande posible elimina el sesgo por completo capturando cada anomalía local del vecindario.`, correct: false }
+          ],
+          hint: `Un K pequeño sigue al ruido individual; un K grande suaviza en exceso; y en dos clases conviene evitar empates.`,
+          explanation: `Un valor pequeño de K (como K = 1) hace al modelo muy sensible al ruido, generando alta varianza y sobreajuste. Las fuentes recomiendan seleccionar el K óptimo mediante validación cruzada y usar siempre un valor impar (3, 5, 7…) en clasificación binaria para evitar empates.`
+        },
+        {
+          id: `a5`,
+          tier: `avanzado`,
+          topic: `Aprendizaje Semisupervisado`,
+          scenario: `Un catastro municipal cuenta con 50,000 fotografías de fachadas sin clasificar y solo tiene presupuesto para que peritos valuadores etiqueten manualmente 600 de ellas.`,
+          prompt: `¿Qué enfoque y qué técnicas de las fuentes aprovechan esa pequeña porción etiquetada junto con el gran volumen sin etiquetar?`,
+          options: [
+            { text: `Aprendizaje Semisupervisado, mediante técnicas como Autoentrenamiento (Self-Training), Propagación de Etiquetas o SVM Semisupervisado.`, correct: true },
+            { text: `Aprendizaje por Refuerzo, asignando recompensas a cada fotografía sin emplear las 600 etiquetas de los peritos.`, correct: false },
+            { text: `Aprendizaje No Supervisado puro, descartando las 600 fotografías revisadas para evitar cualquier guía externa.`, correct: false },
+            { text: `Regresión ElasticNet, porque combina regularización L1 y L2 para procesar imágenes sin etiquetas.`, correct: false }
+          ],
+          hint: `Es el paradigma híbrido ideal cuando etiquetar es costoso o requiere expertos humanos, pero abundan los datos crudos sin etiquetar.`,
+          explanation: `El Aprendizaje Semisupervisado conviene cuando los datos etiquetados son limitados o costosos de obtener y abundan los datos no etiquetados. Sus algoritmos comunes incluyen Autoentrenamiento (Self-Training), Propagación de etiquetas (Label Propagation) y SVM Semisupervisado.`
+        },
+
+        /* --- NIVEL 4: EXPERTO --- */
+        {
+          id: `e1`,
+          tier: `experto`,
+          topic: `Métricas de Regresión`,
+          scenario: `Al comparar dos modelos de tasación automática sobre inmuebles con algunos errores puntuales altos, el comité exige una métrica expresada en la misma unidad monetaria del avalúo (no al cuadrado) y que penalice severamente las desviaciones grandes.`,
+          prompt: `¿Qué métrica de regresión conserva la penalización fuerte de errores grandes devolviendo el resultado a la unidad original?`,
+          options: [
+            { text: `RMSE (Root Mean Squared Error), porque es la raíz cuadrada del MSE y devuelve la escala a la unidad de medida original.`, correct: true },
+            { text: `MSE (Mean Squared Error), porque promedia las diferencias al cuadrado expresándolas directamente en la unidad original.`, correct: false },
+            { text: `MAE (Mean Absolute Error), porque eleva los residuos al cuadrado para castigar severamente los valores atípicos.`, correct: false },
+            { text: `R² Score, porque expresa el error promedio en la unidad monetaria original en lugar de ser adimensional.`, correct: false }
+          ],
+          hint: `Mientras el MAE es robusto ante outliers y el MSE deja el resultado en unidades cuadradas, existe una raíz cuadrada que resuelve la escala.`,
+          explanation: `El RMSE (Root Mean Squared Error) es la raíz cuadrada del MSE: conserva la propiedad de penalizar fuertemente las equivocaciones grandes antes de aplicar la raíz, pero devuelve el resultado a la unidad de medida original del problema.`
+        },
+        {
+          id: `e2`,
+          tier: `experto`,
+          topic: `SVM, Vectores de Soporte y Kernel`,
+          scenario: `Clasificas terrenos según aptitud constructiva con Máquinas de Vectores de Soporte (SVM), donde las clases forman fronteras concéntricas no separables linealmente en 2D y existe cierto ruido cerca del límite.`,
+          prompt: `¿Qué afirmación describe fielmente cómo operan los vectores de soporte, el parámetro C y el Truco del Kernel en SVM?`,
+          options: [
+            { text: `Solo los vectores de soporte definen el hiperplano; C regula el balance entre ancho del margen y errores; y el Truco del Kernel (ej. RBF) calcula productos escalares en mayor dimensión sin transformar explícitamente las coordenadas.`, correct: true },
+            { text: `Todos los puntos del dataset definen por igual la orientación del hiperplano, y un C grande ensancha el margen para tolerar más errores.`, correct: false },
+            { text: `El Truco del Kernel proyecta los datos hacia dimensiones menores usando autovectores de covarianza para eliminar el ruido.`, correct: false },
+            { text: `El Kernel Lineal resuelve fronteras circulares complejas, mientras que el margen rígido permite errores mediante penalización.`, correct: false }
+          ],
+          hint: `Recuerda qué puntos sostienen el margen (eficiencia en memoria), qué hace el parámetro C en el margen blando y cómo evita el Kernel el costo explosivo.`,
+          explanation: `En SVM únicamente los vectores de soporte (puntos más cercanos al margen) afectan la posición del hiperplano. El parámetro C controla el margen blando (balance entre margen amplio y errores), y el Truco del Kernel (como RBF: exp(−γ||x − x'||²)) calcula productos escalares en espacios de mayor dimensión trabajando solo en el espacio original.`
+        },
+        {
+          id: `e3`,
+          tier: `experto`,
+          topic: `DBSCAN vs. K-Means`,
+          scenario: `Necesitas agrupar transacciones de suelo en corredores urbanos con formas alargadas e irregulares y aislar automáticamente las operaciones atípicas como ruido sin fijar de antemano el número K de grupos.`,
+          prompt: `¿Qué algoritmo no supervisado y qué parámetros de las fuentes responden directamente a este requerimiento?`,
+          options: [
+            { text: `DBSCAN, que agrupa por densidad espacial mediante eps y minPts, descubre clusters de formas irregulares y aísla automáticamente los outliers como ruido.`, correct: true },
+            { text: `K-Means, que minimiza WCSS identificando clusters de cualquier forma arbitraria y aislando outliers sin definir K previamente.`, correct: false },
+            { text: `K-Means con Método del Codo, que detecta regiones densas mediante los parámetros eps y minPts.`, correct: false },
+            { text: `Clustering Jerárquico aglomerativo, que clasifica automáticamente puntos atípicos como ruido mediante centroides móviles.`, correct: false }
+          ],
+          hint: `Distingue el algoritmo basado en centroides y WCSS de aquel basado en densidad espacial (eps y minPts).`,
+          explanation: `DBSCAN (Density-Based Spatial Clustering of Applications with Noise) agrupa observaciones según la densidad espacial delimitada por eps (distancia máxima de vecindad) y minPts (mínimo de puntos). Descubre clusters con formas irregulares y aísla automáticamente los valores atípicos como ruido, a diferencia de K-Means que es sensible a outliers.`
+        },
+        {
+          id: `e4`,
+          tier: `experto`,
+          topic: `PCA: Flujo Matemático`,
+          scenario: `Comprimes 40 indicadores urbanos altamente correlacionados en pocos componentes principales mediante PCA antes de entrenar un modelo valuatorio.`,
+          prompt: `En el flujo matemático de PCA descrito en las fuentes, ¿qué paso inicial es obligatorio y qué representan los autovectores y autovalores de la matriz de covarianza?`,
+          options: [
+            { text: `Estandarizar los datos (Z = (X − μ)/σ) por su sensibilidad a las escalas; los autovectores indican las direcciones de máxima varianza y los autovalores cuantifican la varianza explicada en cada eje.`, correct: true },
+            { text: `No es necesario estandarizar porque la matriz de covarianza ignora las escalas; los autovectores miden el error absoluto y los autovalores filtran nulos.`, correct: false },
+            { text: `PCA retiene intactas las columnas originales sin proyectarlas; los autovalores marcan la dirección geométrica y los autovectores la etiqueta de clase.`, correct: false },
+            { text: `Primero aplica la función sigmoide para acotar cada indicador entre 0 y 1 y luego ordena las variables según el Índice Gini.`, correct: false }
+          ],
+          hint: `Revisa el Paso 1 (sensibilidad a escalas numéricas) y el Paso 3 (ecuación Cv = λv) del algoritmo PCA.`,
+          explanation: `PCA es extremadamente sensible a las escalas, por lo que estandarizar los datos (media 0 y varianza 1) es un prerrequisito indispensable. Luego, sobre la matriz de covarianza (Cv = λv), los autovectores (v) indican las direcciones ortogonales de máxima variabilidad y los autovalores (λ) cuantifican la varianza explicada acumulada en cada componente.`
+        },
+        {
+          id: `e5`,
+          tier: `experto`,
+          topic: `Matriz de Confusión: Precision vs. Recall`,
+          scenario: `En un detector automático de avalúos fraudulentos (Clase Positiva = «Fraude»), omitir un caso realmente fraudulento (Falso Negativo / Error Tipo II) genera pérdidas millonarias, mucho más graves que revisar un expediente legítimo marcado por error.`,
+          prompt: `¿Qué métrica derivada de la Matriz de Confusión es crítica priorizar cuando los Falsos Negativos acarrean consecuencias graves?`,
+          options: [
+            { text: `Recall / Sensibilidad = TP / (TP + FN), porque mide qué proporción de los casos reales positivos logró capturar el modelo.`, correct: true },
+            { text: `Precisión = TP / (TP + FP), porque coloca los Falsos Negativos en el denominador para evitar fraudes omitidos.`, correct: false },
+            { text: `Exactitud (Accuracy), porque es la referencia más confiable incluso cuando las clases de fraude están muy desbalanceadas.`, correct: false },
+            { text: `Índice Davies-Bouldin, porque mide la proporción de Verdaderos Negativos frente a Falsos Positivos.`, correct: false }
+          ],
+          hint: `Busca la fórmula que evalúa TP respecto al total de positivos reales (TP + FN), destacada en diagnóstico de enfermedades y fraudes bancarios.`,
+          explanation: `Recall (Sensibilidad) = TP / (TP + FN) responde a qué porcentaje de los casos reales positivos logró capturar el modelo. Es la métrica crítica cuando cometer un Falso Negativo (Error Tipo II) trae consecuencias graves, como en diagnósticos médicos o detección de fraudes bancarios.`
+        }
+      ];
+
+      /* Game State */
+      var state = {
+        matchQuestions: [],
+        currentIndex: 0,
+        score: 0,
+        displayScore: 0,
+        used5050: false,
+        usedHint: false,
+        hintShownThisQ: false,
+        eliminatedIndices: [],
+        answered: false,
+        selectedOptionIdx: null,
+        results: [],
+        bestScore: 0,
+        gamesCompleted: 0,
+        phase: 'playing'
+      };
+
+      var scoreAnimId = null;
+      var confettiAnimId = null;
+      var confettiParticles = [];
+      var dimmerTimerId = null;
+      var shakeTimerId = null;
+
+      function getTierMeta(tierKey) {
+        for (var i = 0; i < TIERS.length; i++) {
+          if (TIERS[i].key === tierKey) return TIERS[i];
+        }
+        return TIERS[0];
+      }
+
+      function shuffleArray(arr) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function buildNewMatchQuestions() {
+        var selected = [];
+        var globalIdx = 0;
+        for (var t = 0; t < TIERS.length; t++) {
+          var tierObj = TIERS[t];
+          var pool = [];
+          for (var q = 0; q < QUESTION_BANK.length; q++) {
+            if (QUESTION_BANK[q].tier === tierObj.key) {
+              pool.push(QUESTION_BANK[q]);
+            }
+          }
+          var picked = shuffleArray(pool).slice(0, 3);
+          for (var p = 0; p < picked.length; p++) {
+            var item = picked[p];
+            var shuffledOpts = shuffleArray(item.options);
+            selected.push({
+              id: item.id,
+              tier: item.tier,
+              tierLabel: tierObj.label,
+              levelNum: tierObj.levelNum,
+              cssClass: tierObj.cssClass,
+              points: tierObj.rewards[p],
+              rungNumber: globalIdx + 1,
+              topic: item.topic,
+              scenario: item.scenario,
+              prompt: item.prompt,
+              options: shuffledOpts,
+              hint: item.hint,
+              explanation: item.explanation
+            });
+            globalIdx++;
+          }
+        }
+        return selected;
+      }
+
+      function startFreshMatch(preserveStats) {
+        var prevBest = preserveStats ? state.bestScore : 0;
+        var prevGames = preserveStats ? state.gamesCompleted : 0;
+
+        state.matchQuestions = buildNewMatchQuestions();
+        state.currentIndex = 0;
+        state.score = 0;
+        state.displayScore = 0;
+        state.used5050 = false;
+        state.usedHint = false;
+        state.hintShownThisQ = false;
+        state.eliminatedIndices = [];
+        state.answered = false;
+        state.selectedOptionIdx = null;
+        state.results = [];
+        state.bestScore = prevBest;
+        state.gamesCompleted = prevGames;
+        state.phase = 'playing';
+
+        clearStudioEffects();
+        renderAll();
+        persistState();
+      }
+
+      function clearStudioEffects() {
+        document.body.classList.remove('state-correct', 'state-dimmed');
+        setSpotlightsGold(false);
+        var shell = document.getElementById('stage-shell');
+        if (shell) shell.classList.remove('shake-active');
+        if (dimmerTimerId) {
+          clearTimeout(dimmerTimerId);
+          dimmerTimerId = null;
+        }
+        if (shakeTimerId) {
+          clearTimeout(shakeTimerId);
+          shakeTimerId = null;
+        }
+      }
+
+      function setSpotlightsGold(isGold) {
+        var fillVal = isGold ? 'url(#beamGradGold)' : 'url(#beamGradCool)';
+        for (var i = 1; i <= 4; i++) {
+          var poly = document.getElementById('poly-beam-' + i);
+          if (poly) poly.setAttribute('fill', fillVal);
+        }
+      }
+
+      function animateScoreTo(targetScore) {
+        var counterEl = document.getElementById('score-counter');
+        var boxEl = document.getElementById('gold-scoreboard');
+        if (!counterEl) return;
+
+        var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced || state.displayScore === targetScore) {
+          state.displayScore = targetScore;
+          counterEl.textContent = targetScore.toLocaleString('es-MX');
+          return;
+        }
+
+        if (scoreAnimId) cancelAnimationFrame(scoreAnimId);
+        var startVal = state.displayScore;
+        var diff = targetScore - startVal;
+        var startTime = null;
+        var duration = 680;
+
+        if (boxEl && diff > 0) {
+          boxEl.classList.add('score-bump');
+          setTimeout(function () {
+            if (boxEl) boxEl.classList.remove('score-bump');
+          }, 340);
+        }
+
+        function step(ts) {
+          if (!startTime) startTime = ts;
+          var progress = Math.min((ts - startTime) / duration, 1);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          var current = Math.round(startVal + diff * eased);
+          state.displayScore = current;
+          counterEl.textContent = current.toLocaleString('es-MX');
+          if (progress < 1) {
+            scoreAnimId = requestAnimationFrame(step);
+          } else {
+            state.displayScore = targetScore;
+            counterEl.textContent = targetScore.toLocaleString('es-MX');
+            scoreAnimId = null;
+          }
+        }
+        scoreAnimId = requestAnimationFrame(step);
+      }
+
+      function launchConfetti() {
+        var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) return;
+
+        var canvas = document.getElementById('confetti-canvas');
+        if (!canvas) return;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        var styles = getComputedStyle(document.documentElement);
+        var palette = [
+          styles.getPropertyValue('--primary').trim() || '#E2B254',
+          styles.getPropertyValue('--on-primary-container').trim() || '#FAE3AE',
+          styles.getPropertyValue('--positive').trim() || '#4AD295',
+          styles.getPropertyValue('--tertiary').trim() || '#7CC4E8'
+        ];
+
+        confettiParticles = [];
+        var count = 88;
+        for (var i = 0; i < count; i++) {
+          confettiParticles.push({
+            x: canvas.width * (0.18 + Math.random() * 0.64),
+            y: canvas.height * 0.28 + (Math.random() * 40 - 20),
+            vx: (Math.random() - 0.5) * 10,
+            vy: -Math.random() * 9 - 3,
+            size: Math.random() * 7 + 4,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.22,
+            color: palette[i % palette.length],
+            alpha: 1
+          });
+        }
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+        function drawFrame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          var alive = 0;
+          for (var i = 0; i < confettiParticles.length; i++) {
+            var p = confettiParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.28;
+            p.vx *= 0.99;
+            p.rot += p.vRot;
+            p.alpha -= 0.011;
+
+            if (p.alpha > 0.02 && p.y < canvas.height + 30) {
+              alive++;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.alpha);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+              ctx.restore();
+            }
+          }
+          if (alive > 0) {
+            confettiAnimId = requestAnimationFrame(drawFrame);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiAnimId = null;
+          }
+        }
+
+        confettiAnimId = requestAnimationFrame(drawFrame);
+      }
+
+      function renderLadder() {
+        var listEl = document.getElementById('ladder-list');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        /* Render top-down from Peldaño 12 (Experto) down to Peldaño 1 (Fácil) */
+        for (var t = TIERS.length - 1; t >= 0; t--) {
+          var tierObj = TIERS[t];
+          var divider = document.createElement('li');
+          divider.className = 'ladder-tier-divider';
+          divider.innerHTML = '<span>Nivel ' + tierObj.levelNum + ' · ' + tierObj.label + '</span>';
+          listEl.appendChild(divider);
+
+          for (var r = 2; r >= 0; r--) {
+            var qIdx = t * 3 + r;
+            var qObj = state.matchQuestions[qIdx];
+            if (!qObj) continue;
+
+            var li = document.createElement('li');
+            li.className = 'ladder-rung';
+
+            var res = state.results[qIdx];
+            if (res) {
+              li.classList.add(res.isCorrect ? 'is-won' : 'is-missed');
+            } else if (state.phase === 'playing' && qIdx === state.currentIndex) {
+              li.classList.add('is-current');
+            }
+
+            var numStr = qObj.rungNumber < 10 ? '0' + qObj.rungNumber : String(qObj.rungNumber);
+            var statusSymbol = res ? (res.isCorrect ? '✓' : '✕') : (qIdx === state.currentIndex && state.phase === 'playing' ? '▶' : '');
+
+            li.innerHTML =
+              '<span class="rung-left">' +
+                '<span class="rung-index">' + numStr + '</span>' +
+                '<span class="rung-dot" aria-hidden="true"></span>' +
+                '<span>Peldaño ' + qObj.rungNumber + '</span>' +
+              '</span>' +
+              '<span class="rung-pts">' + (statusSymbol ? statusSymbol + ' ' : '') + '+' + qObj.points.toLocaleString('es-MX') + '</span>';
+
+            listEl.appendChild(li);
+          }
+        }
+
+        var wonCount = 0;
+        for (var i = 0; i < state.results.length; i++) {
+          if (state.results[i] && state.results[i].isCorrect) wonCount++;
+        }
+
+        var wonEl = document.getElementById('ladder-won-count');
+        var accEl = document.getElementById('ladder-accuracy');
+        if (wonEl) {
+          wonEl.textContent = wonCount + (wonCount === 1 ? ' peldaño iluminado' : ' peldaños iluminados');
+        }
+        if (accEl) {
+          if (state.results.length === 0) {
+            accEl.textContent = 'Precisión: —';
+          } else {
+            var pct = Math.round((wonCount / state.results.length) * 100);
+            accEl.textContent = 'Precisión: ' + pct + '%';
+          }
+        }
+      }
+
+      function renderQuestionStage() {
+        var q = state.matchQuestions[state.currentIndex];
+        if (!q) return;
+
+        var headerProg = document.getElementById('header-progress');
+        var headerTier = document.getElementById('header-tier');
+        if (headerProg) headerProg.textContent = 'Peldaño ' + q.rungNumber + ' / ' + state.matchQuestions.length;
+        if (headerTier) headerTier.textContent = 'Nivel ' + q.levelNum + ' · ' + q.tierLabel;
+
+        var tierBadge = document.getElementById('q-tier-badge');
+        if (tierBadge) {
+          tierBadge.className = 'tier-badge ' + q.cssClass;
+          tierBadge.textContent = 'Nivel ' + q.levelNum + ' · ' + q.tierLabel;
+        }
+
+        var topicTag = document.getElementById('q-topic-tag');
+        if (topicTag) topicTag.textContent = q.topic;
+
+        var rewardPill = document.getElementById('q-reward-pill');
+        if (rewardPill) rewardPill.textContent = 'Valor del peldaño: +' + q.points.toLocaleString('es-MX') + ' pts';
+
+        var scenarioEl = document.getElementById('q-scenario');
+        if (scenarioEl) scenarioEl.textContent = q.scenario;
+
+        var promptEl = document.getElementById('q-prompt');
+        if (promptEl) promptEl.textContent = q.prompt;
+
+        /* Lifelines */
+        var btn5050 = document.getElementById('btn-lifeline-5050');
+        var tag5050 = document.getElementById('tag-5050');
+        if (btn5050 && tag5050) {
+          btn5050.disabled = state.used5050 || state.answered;
+          tag5050.textContent = state.used5050 ? 'Usado' : '1 disponible';
+        }
+
+        var btnHint = document.getElementById('btn-lifeline-hint');
+        var tagHint = document.getElementById('tag-hint');
+        if (btnHint && tagHint) {
+          btnHint.disabled = state.usedHint || state.answered;
+          tagHint.textContent = state.usedHint ? 'Usado' : '1 disponible';
+        }
+
+        var hintBox = document.getElementById('hint-box');
+        var hintText = document.getElementById('hint-text');
+        if (hintBox && hintText) {
+          if (state.hintShownThisQ) {
+            hintText.textContent = q.hint;
+            hintBox.classList.add('visible');
+          } else {
+            hintText.textContent = '';
+            hintBox.classList.remove('visible');
+          }
+        }
+
+        /* Reset mid-game button */
+        var btnResetMid = document.getElementById('btn-reset-mid');
+        if (btnResetMid) {
+          btnResetMid.dataset.armed = 'false';
+          var span = btnResetMid.querySelector('span');
+          if (span) span.textContent = 'Reiniciar';
+        }
+
+        /* Options */
+        var optGrid = document.getElementById('options-grid');
+        if (optGrid) {
+          optGrid.innerHTML = '';
+          var letters = ['A', 'B', 'C', 'D'];
+          for (var i = 0; i < q.options.length; i++) {
+            var opt = q.options[i];
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'option-btn';
+            btn.dataset.index = String(i);
+
+            var isEliminated = state.eliminatedIndices.indexOf(i) !== -1;
+            if (isEliminated) {
+              btn.classList.add('is-eliminated');
+              btn.disabled = true;
+            }
+
+            if (state.answered) {
+              btn.disabled = true;
+              if (opt.correct) {
+                btn.classList.add('is-correct');
+              } else if (state.selectedOptionIdx === i) {
+                btn.classList.add('is-wrong');
+              } else if (!isEliminated) {
+                btn.classList.add('is-dimmed');
+              }
+            }
+
+            btn.innerHTML =
+              '<span class="option-letter">' + letters[i] + '</span>' +
+              '<span class="option-text"></span>';
+            var textSpan = btn.querySelector('.option-text');
+            if (textSpan) textSpan.textContent = opt.text;
+
+            (function (idx) {
+              btn.addEventListener('click', function () {
+                handleSelectOption(idx);
+              });
+            })(i);
+
+            optGrid.appendChild(btn);
+          }
+        }
+
+        /* Feedback panel */
+        var fbPanel = document.getElementById('feedback-panel');
+        var fbVerdict = document.getElementById('feedback-verdict');
+        var fbPoints = document.getElementById('feedback-points');
+        var fbExp = document.getElementById('feedback-explanation');
+        var nextLabel = document.getElementById('next-btn-label');
+
+        if (fbPanel && fbVerdict && fbPoints && fbExp && nextLabel) {
+          if (state.answered) {
+            var curResult = state.results[state.currentIndex];
+            var won = curResult && curResult.isCorrect;
+            fbPanel.classList.remove('feedback-correct', 'feedback-wrong');
+            fbPanel.classList.add('visible', won ? 'feedback-correct' : 'feedback-wrong');
+            fbVerdict.textContent = won
+              ? '¡Acierto en Plató! Peldaño iluminado'
+              : 'Respuesta Incorrecta — Revisemos la fuente';
+            fbPoints.textContent = won
+              ? '+' + q.points.toLocaleString('es-MX') + ' pts acumulados'
+              : '0 pts · Se conserva el estudio';
+            fbExp.textContent = q.explanation;
+            nextLabel.textContent = (state.currentIndex >= state.matchQuestions.length - 1)
+              ? 'Ver resultados finales'
+              : 'Avanzar al peldaño ' + (q.rungNumber + 1);
+          } else {
+            fbPanel.classList.remove('visible', 'feedback-correct', 'feedback-wrong');
+          }
+        }
+      }
+
+      function renderResultsScreen() {
+        var total = state.matchQuestions.length;
+        var wonCount = 0;
+        var highestTierReached = 'Ninguno aún';
+        var highestRung = 0;
+
+        for (var i = 0; i < state.results.length; i++) {
+          var r = state.results[i];
+          if (r && r.isCorrect) {
+            wonCount++;
+            highestRung = state.matchQuestions[i].rungNumber;
+            highestTierReached = 'Nivel ' + state.matchQuestions[i].levelNum + ' · ' + state.matchQuestions[i].tierLabel;
+          }
+        }
+
+        var pct = total > 0 ? Math.round((wonCount / total) * 100) : 0;
+        var rankTitle = '';
+        var rankSub = '';
+
+        if (pct >= 90) {
+          rankTitle = 'Maestro <em>Valuador</em> en Machine Learning';
+          rankSub = 'Dominio sobresaliente de fundamentos, preprocesamiento, regularización, métricas y algoritmos avanzados aplicados a la tasación.';
+        } else if (pct >= 70) {
+          rankTitle = 'Perito Tasador <em>Analítico</em>';
+          rankSub = 'Sólida comprensión técnica del flujo de datos y modelos predictivos. Repasa los conceptos puntuales marcados abajo para alcanzar la perfección.';
+        } else if (pct >= 45) {
+          rankTitle = 'Valuador en <em>Formación</em> Técnica';
+          rankSub = 'Buen avance en los fundamentos iniciales. Una nueva partida reforzará los criterios de evaluación y regularización.';
+        } else {
+          rankTitle = 'Explorador de <em>Datos</em> Valuatorios';
+          rankSub = 'Has completado el recorrido sin prisas. Revisa las explicaciones de las fuentes y vuelve a intentarlo usando tus comodines estratégicamente.';
+        }
+
+        var titleEl = document.getElementById('results-rank-title');
+        var subEl = document.getElementById('results-subtitle');
+        if (titleEl) titleEl.innerHTML = rankTitle;
+        if (subEl) subEl.textContent = rankSub;
+
+        var resScore = document.getElementById('res-score');
+        var resLevel = document.getElementById('res-level');
+        var resRungs = document.getElementById('res-rungs-note');
+        var resAcc = document.getElementById('res-accuracy');
+        var resLifelines = document.getElementById('res-lifelines-note');
+
+        if (resScore) resScore.textContent = state.score.toLocaleString('es-MX') + ' pts';
+        if (resLevel) resLevel.textContent = highestRung > 0 ? highestTierReached : 'Nivel Inicial';
+        if (resRungs) resRungs.textContent = wonCount + ' de ' + total + ' peldaños iluminados';
+        if (resAcc) resAcc.textContent = pct + '%';
+
+        var lifelinesUsed = (state.used5050 ? 1 : 0) + (state.usedHint ? 1 : 0);
+        if (resLifelines) resLifelines.textContent = 'Comodines usados: ' + lifelinesUsed + ' / 2';
+
+        var headerProg = document.getElementById('header-progress');
+        var headerTier = document.getElementById('header-tier');
+        if (headerProg) headerProg.textContent = 'Concurso Finalizado';
+        if (headerTier) headerTier.textContent = wonCount + ' / ' + total + ' aciertos';
+
+        /* Tier Breakdown */
+        var breakdownEl = document.getElementById('tier-breakdown-grid');
+        if (breakdownEl) {
+          breakdownEl.innerHTML = '';
+          for (var t = 0; t < TIERS.length; t++) {
+            var tierObj = TIERS[t];
+            var tCorrect = 0;
+            var tTotal = 0;
+            var tPts = 0;
+            for (var qIdx = 0; qIdx < state.matchQuestions.length; qIdx++) {
+              if (state.matchQuestions[qIdx].tier === tierObj.key) {
+                tTotal++;
+                if (state.results[qIdx] && state.results[qIdx].isCorrect) {
+                  tCorrect++;
+                  tPts += state.matchQuestions[qIdx].points;
+                }
+              }
+            }
+            var fillPct = tTotal > 0 ? Math.round((tCorrect / tTotal) * 100) : 0;
+            var card = document.createElement('div');
+            card.className = 'tier-stat-card';
+            card.innerHTML =
+              '<div class="tier-stat-top">' +
+                '<span class="tier-badge ' + tierObj.cssClass + '">Nivel ' + tierObj.levelNum + ' · ' + tierObj.label + '</span>' +
+                '<span>' + tCorrect + ' / ' + tTotal + ' (' + tPts.toLocaleString('es-MX') + ' pts)</span>' +
+              '</div>' +
+              '<div class="tier-bar-track"><div class="tier-bar-fill" style="width: ' + fillPct + '%"></div></div>';
+            breakdownEl.appendChild(card);
+          }
+        }
+
+        /* Missed concepts review */
+        var reviewEl = document.getElementById('review-list');
+        if (reviewEl) {
+          reviewEl.innerHTML = '';
+          var missed = [];
+          for (var m = 0; m < state.matchQuestions.length; m++) {
+            if (!state.results[m] || !state.results[m].isCorrect) {
+              missed.push({ q: state.matchQuestions[m], idx: m });
+            }
+          }
+
+          var h3 = document.createElement('h3');
+          h3.className = 'review-heading';
+          h3.textContent = missed.length > 0
+            ? 'Conceptos para reforzar (' + missed.length + ')'
+            : 'Desempeño impecable en todos los peldaños';
+          reviewEl.appendChild(h3);
+
+          if (missed.length === 0) {
+            var perfBox = document.createElement('div');
+            perfBox.className = 'review-item is-perfect';
+            perfBox.innerHTML = '<p class="review-q">¡Pleno absoluto! Respondiste correctamente los 12 peldaños del desafío sin fallar ninguna pregunta.</p>';
+            reviewEl.appendChild(perfBox);
+          } else {
+            for (var k = 0; k < missed.length; k++) {
+              var mq = missed[k].q;
+              var correctText = '';
+              for (var o = 0; o < mq.options.length; o++) {
+                if (mq.options[o].correct) {
+                  correctText = mq.options[o].text;
+                  break;
+                }
+              }
+              var rBox = document.createElement('div');
+              rBox.className = 'review-item';
+              rBox.innerHTML =
+                '<p class="review-q"></p>' +
+                '<p class="review-ans"></p>' +
+                '<p class="review-source"></p>';
+              rBox.querySelector('.review-q').textContent = 'Peldaño ' + mq.rungNumber + ' (' + mq.tierLabel + '): ' + mq.prompt;
+              rBox.querySelector('.review-ans').textContent = 'Respuesta correcta: ' + correctText;
+              rBox.querySelector('.review-source').textContent = 'Fundamento: ' + mq.explanation;
+              reviewEl.appendChild(rBox);
+            }
+          }
+        }
+
+        var bestLabel = document.getElementById('res-best-score-label');
+        if (bestLabel) {
+          bestLabel.textContent = 'Mejor marca acumulada: ' + state.bestScore.toLocaleString('es-MX') + ' pts · Partidas completadas: ' + state.gamesCompleted;
+        }
+      }
+
+      function renderAll() {
+        animateScoreTo(state.score);
+
+        var arenaEl = document.getElementById('quiz-arena');
+        var resultsEl = document.getElementById('results-panel');
+
+        if (state.phase === 'results') {
+          if (arenaEl) arenaEl.style.display = 'none';
+          if (resultsEl) resultsEl.classList.add('visible');
+          renderResultsScreen();
+        } else {
+          if (arenaEl) arenaEl.style.display = '';
+          if (resultsEl) resultsEl.classList.remove('visible');
+          renderQuestionStage();
+          renderLadder();
+        }
+
+        var footerStat = document.getElementById('footer-session-stat');
+        if (footerStat) {
+          footerStat.textContent = state.bestScore > 0
+            ? 'Mejor marca: ' + state.bestScore.toLocaleString('es-MX') + ' pts · Sin temporizador'
+            : 'Modo exploratorio sin temporizador';
+        }
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function handleSelectOption(optionIndex) {
+        if (state.answered || state.phase !== 'playing') return;
+        var q = state.matchQuestions[state.currentIndex];
+        if (!q || !q.options[optionIndex]) return;
+
+        state.answered = true;
+        state.selectedOptionIdx = optionIndex;
+        var isCorrect = Boolean(q.options[optionIndex].correct);
+
+        state.results[state.currentIndex] = {
+          questionId: q.id,
+          isCorrect: isCorrect,
+          pointsEarned: isCorrect ? q.points : 0
+        };
+
+        clearStudioEffects();
+
+        if (isCorrect) {
+          state.score += q.points;
+          if (state.score > state.bestScore) state.bestScore = state.score;
+          document.body.classList.add('state-correct');
+          setSpotlightsGold(true);
+          launchConfetti();
+        } else {
+          document.body.classList.add('state-dimmed');
+          dimmerTimerId = setTimeout(function () {
+            document.body.classList.remove('state-dimmed');
+          }, 850);
+
+          var shell = document.getElementById('stage-shell');
+          if (shell) {
+            shell.classList.add('shake-active');
+            shakeTimerId = setTimeout(function () {
+              if (shell) shell.classList.remove('shake-active');
+            }, 460);
+          }
+        }
+
+        renderAll();
+        persistState();
+      }
+
+      function handleUse5050() {
+        if (state.used5050 || state.answered || state.phase !== 'playing') return;
+        var q = state.matchQuestions[state.currentIndex];
+        if (!q) return;
+
+        var wrongIndices = [];
+        for (var i = 0; i < q.options.length; i++) {
+          if (!q.options[i].correct) wrongIndices.push(i);
+        }
+
+        var toEliminate = shuffleArray(wrongIndices).slice(0, 2);
+        state.eliminatedIndices = toEliminate;
+        state.used5050 = true;
+
+        renderQuestionStage();
+        persistState();
+      }
+
+      function handleUseHint() {
+        if (state.usedHint || state.answered || state.phase !== 'playing') return;
+        state.usedHint = true;
+        state.hintShownThisQ = true;
+
+        renderQuestionStage();
+        persistState();
+      }
+
+      function handleNextQuestion() {
+        if (!state.answered || state.phase !== 'playing') return;
+
+        clearStudioEffects();
+
+        if (state.currentIndex >= state.matchQuestions.length - 1) {
+          state.phase = 'results';
+          state.gamesCompleted += 1;
+          if (state.score > state.bestScore) state.bestScore = state.score;
+          document.body.classList.add('state-correct');
+          setSpotlightsGold(true);
+          launchConfetti();
+        } else {
+          state.currentIndex += 1;
+          state.answered = false;
+          state.selectedOptionIdx = null;
+          state.hintShownThisQ = false;
+          state.eliminatedIndices = [];
+        }
+
+        renderAll();
+        persistState();
+      }
+
+      function handleMidResetClick() {
+        var btn = document.getElementById('btn-reset-mid');
+        if (!btn) return;
+        if (btn.dataset.armed !== 'true') {
+          btn.dataset.armed = 'true';
+          var span = btn.querySelector('span');
+          if (span) span.textContent = '¿Confirmar reinicio?';
+          return;
+        }
+        startFreshMatch(true);
+      }
+
+      function persistState() {
+        if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+        try {
+          window.notebookAppApi.setAppState({
+            version: 1,
+            matchQuestions: state.matchQuestions,
+            currentIndex: state.currentIndex,
+            score: state.score,
+            used5050: state.used5050,
+            usedHint: state.usedHint,
+            hintShownThisQ: state.hintShownThisQ,
+            eliminatedIndices: state.eliminatedIndices,
+            answered: state.answered,
+            selectedOptionIdx: state.selectedOptionIdx,
+            results: state.results,
+            bestScore: state.bestScore,
+            gamesCompleted: state.gamesCompleted,
+            phase: state.phase
+          });
+        } catch (err) {
+          /* Non-fatal in preview environments without host shim */
+        }
+      }
+
+      function restoreSavedState(saved) {
+        if (!saved || saved.version !== 1 || !Array.isArray(saved.matchQuestions) || saved.matchQuestions.length !== 12) {
+          return false;
+        }
+        state.matchQuestions = saved.matchQuestions;
+        state.currentIndex = typeof saved.currentIndex === 'number' ? saved.currentIndex : 0;
+        state.score = typeof saved.score === 'number' ? saved.score : 0;
+        state.displayScore = state.score;
+        state.used5050 = Boolean(saved.used5050);
+        state.usedHint = Boolean(saved.usedHint);
+        state.hintShownThisQ = Boolean(saved.hintShownThisQ);
+        state.eliminatedIndices = Array.isArray(saved.eliminatedIndices) ? saved.eliminatedIndices : [];
+        state.answered = Boolean(saved.answered);
+        state.selectedOptionIdx = typeof saved.selectedOptionIdx === 'number' ? saved.selectedOptionIdx : null;
+        state.results = Array.isArray(saved.results) ? saved.results : [];
+        state.bestScore = typeof saved.bestScore === 'number' ? saved.bestScore : state.score;
+        state.gamesCompleted = typeof saved.gamesCompleted === 'number' ? saved.gamesCompleted : 0;
+        state.phase = saved.phase === 'results' ? 'results' : 'playing';
+        return true;
+      }
+
+      function bindControls() {
+        var btn5050 = document.getElementById('btn-lifeline-5050');
+        var btnHint = document.getElementById('btn-lifeline-hint');
+        var btnNext = document.getElementById('btn-next-question');
+        var btnResetMid = document.getElementById('btn-reset-mid');
+        var btnRestartFinal = document.getElementById('btn-restart-final');
+
+        if (btn5050) btn5050.addEventListener('click', handleUse5050);
+        if (btnHint) btnHint.addEventListener('click', handleUseHint);
+        if (btnNext) btnNext.addEventListener('click', handleNextQuestion);
+        if (btnResetMid) btnResetMid.addEventListener('click', handleMidResetClick);
+        if (btnRestartFinal) {
+          btnRestartFinal.addEventListener('click', function () {
+            startFreshMatch(true);
+          });
+        }
+      }
+
+      async function initApp() {
+        bindControls();
+
+        var restored = false;
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          try {
+            var saved = await window.notebookAppApi.getAppState();
+            restored = restoreSavedState(saved);
+          } catch (err) {
+            restored = false;
+          }
+        }
+
+        if (!restored) {
+          state.matchQuestions = buildNewMatchQuestions();
+          state.phase = 'playing';
+        }
+
+        renderAll();
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
